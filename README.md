@@ -116,7 +116,15 @@ Three full tasks run with the matching skill installed, graded against their `ev
 
 ### Cross-agent portability
 
-This is plain `SKILL.md` + `references/`, so nothing here is Claude-specific. OpenCode v2.4.2 supports this exact format at the config level: its SDK types expose `AppSkillsData`, a `skills.paths` config option and a `skill` permission rule, and `opencode.json` in this repo points it at `./skills`. A live trigger test with a small free-tier model came back inconclusive (it answered directly, invoking no tool at all, not just skipping the skill) rather than a clean pass, so this claim is config-level verified, not yet behaviorally confirmed the way the Claude Code numbers above are. A re-test with a tool-calling-capable model is a good next step for anyone using OpenCode with this pack.
+This is plain `SKILL.md` + `references/`, so nothing here is Claude-specific. Behaviorally confirmed on **OpenCode v2.4.2** (model: `stepfun-ai/step-5-preview` via Nvidia NIM), a genuinely different agent and model family from the Claude Code numbers above:
+
+| Query | Expected | Result |
+|---|---|---|
+| "my prisma migration on postgres locks the users table for minutes, how do I add the index safely?" | load `postgresql` | called `skill({id: "postgresql"})`, then read `references/migrations.md` |
+| "should we use postgres or mongodb for our new marketplace app?" | load `choosing-a-database` | called `skill({id: "choosing-a-database"})` |
+| "write a python function that merges two sorted lists" | no skill | no skill call; wrote and ran the function directly |
+
+A first attempt with a small free-tier reasoning model (`nemotron-3-nano`) came back inconclusive, it invoked no tool at all, not just skipped the skill, which turned out to be a model limitation rather than an OpenCode or skill issue: switching to `step-5-preview` with the same `opencode.json` fixed it immediately.
 
 ### Known rough edges
 
