@@ -116,7 +116,7 @@ Three full tasks run with the matching skill installed, graded against their `ev
 
 ### Cross-agent portability
 
-This is plain `SKILL.md` + `references/`, so nothing here is Claude-specific. Confirmed directly in OpenCode's SDK types (`AppSkillsData`, a `skills.paths` config option, a `skill` permission rule): OpenCode v2.4.2 discovers and loads skills in this exact format, independently of the Claude Code harness used for the numbers above. That's a genuine second agent family, not just another Claude session, which is a stronger cross-check than running the same model twice.
+This is plain `SKILL.md` + `references/`, so nothing here is Claude-specific. OpenCode v2.4.2 supports this exact format at the config level: its SDK types expose `AppSkillsData`, a `skills.paths` config option and a `skill` permission rule, and `opencode.json` in this repo points it at `./skills`. A live trigger test with a small free-tier model came back inconclusive (it answered directly, invoking no tool at all, not just skipping the skill) rather than a clean pass, so this claim is config-level verified, not yet behaviorally confirmed the way the Claude Code numbers above are. A re-test with a tool-calling-capable model is a good next step for anyone using OpenCode with this pack.
 
 ### Known rough edges
 
