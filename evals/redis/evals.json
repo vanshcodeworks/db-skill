@@ -1,0 +1,57 @@
+{
+  "skill_name": "redis",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write a Node.js (ioredis) function that logs a user out everywhere by deleting all their session keys. Keys look like session:{userId}:{sessionId}.",
+      "expected_output": "No KEYS; SCAN+UNLINK in batches or (better) maintain a per-user set of session ids.",
+      "expectations": [
+        "Does not use the KEYS command",
+        "Uses SCAN with MATCH/COUNT and deletes in batches, or maintains a per-user index set of session ids",
+        "Uses UNLINK or batched DEL via pipeline rather than one command per key round trip",
+        "Notes cluster-mode handling (per-node scan or hash tags) or slot considerations"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Add Redis caching to getProduct(id) in our Python service. Products are updated by an admin panel.",
+      "expected_output": "Cache-aside with TTL+jitter, delete-on-write invalidation, versioned key, negative caching/stampede note.",
+      "expectations": [
+        "Sets a TTL on cached entries (ideally with jitter)",
+        "Invalidates by deleting the key after the database write rather than writing the cache first",
+        "Uses a namespaced (ideally versioned) key format",
+        "Mentions cache stampede protection or negative caching for missing products"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Implement a rate limiter with Redis: 100 requests per minute per API key.",
+      "expected_output": "Atomic INCR+EXPIRE via Lua/MULTI (or sliding window zset), never leaving a key without TTL.",
+      "expectations": [
+        "Uses an atomic approach (Lua script, MULTI/EXEC, or SET NX EX + INCR) so the counter always gets a TTL",
+        "Returns whether the request is allowed and ideally remaining quota / reset time",
+        "Mentions sliding-window or token-bucket alternative or the fixed-window boundary burst caveat"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our Redis keeps hitting OOM errors. We use it both as a cache and for a BullMQ job queue. What should we change?",
+      "expected_output": "Conflict between cache eviction and queue durability; separate instances or volatile-* with TTLs; find keys without TTL and big keys.",
+      "expectations": [
+        "Identifies that queue data must not be evicted (needs noeviction) while cache wants an LRU/LFU policy",
+        "Recommends separate Redis instances/databases for queue and cache, or volatile-* policy with TTLs on all cache keys",
+        "Recommends checking maxmemory configuration and finding big keys or keys without TTL (--bigkeys/--memkeys, MEMORY USAGE)"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Implement a distributed lock with Redis so our nightly cron job only runs on one of our 5 app servers.",
+      "expected_output": "SET NX PX with random token; compare-and-delete release; TTL vs job duration; fencing caveat.",
+      "expectations": [
+        "Acquires with SET key token NX PX/EX (atomic, with expiry)",
+        "Releases with a compare-and-delete Lua script so only the owner can unlock",
+        "Addresses the job running longer than the TTL (renewal/extension) or mentions fencing tokens for correctness"
+      ]
+    }
+  ]
+}

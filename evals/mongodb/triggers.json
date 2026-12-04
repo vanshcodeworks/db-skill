@@ -1,0 +1,8 @@
+[
+  { "query": "my mongoose populate() calls make the orders page really slow", "should_trigger": true },
+  { "query": "help me pick a shard key for our orders collection in MongoDB Atlas", "should_trigger": true },
+  { "query": "explain() shows COLLSCAN even though I created an index on email", "should_trigger": true },
+  { "query": "write a postgres migration that adds a jsonb column with a GIN index", "should_trigger": false },
+  { "query": "add a redis cache in front of my express API", "should_trigger": false },
+  { "query": "design a DynamoDB single-table schema for orders and customers", "should_trigger": false }
+]

@@ -1,0 +1,8 @@
+[
+  { "query": "better-sqlite3 performance tips for a write-heavy electron app", "should_trigger": true },
+  { "query": "is sqlite ok to use in production for my small saas?", "should_trigger": true },
+  { "query": "how do I write migrations for cloudflare d1", "should_trigger": true },
+  { "query": "postgres autovacuum is not keeping up and tables are bloated", "should_trigger": false },
+  { "query": "mysql deadlock found when trying to get lock; try restarting transaction", "should_trigger": false },
+  { "query": "set up redis for session storage in django", "should_trigger": false }
+]

@@ -1,0 +1,8 @@
+[
+  { "query": "which database should I use for a social network with friend-of-friend recommendations?", "should_trigger": true },
+  { "query": "is DynamoDB a good fit for our order management system or should we stay on MySQL?", "should_trigger": true },
+  { "query": "do we actually need Redis in our architecture or is postgres enough?", "should_trigger": true },
+  { "query": "optimize this slow MongoDB aggregation pipeline with a $lookup and $group", "should_trigger": false },
+  { "query": "how do I add a GSI to my existing DynamoDB table?", "should_trigger": false },
+  { "query": "write a Dockerfile for a Node.js express app", "should_trigger": false }
+]

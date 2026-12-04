@@ -1,0 +1,10 @@
+{
+  "name": "db-skill",
+  "version": "0.1.0",
+  "description": "Vendor-neutral database skills for AI agents: modeling, queries, operations, safe migrations and choosing the right database.",
+  "license": "MIT",
+  "author": { "name": "vanshcodeworks", "url": "https://github.com/vanshcodeworks" },
+  "homepage": "https://github.com/vanshcodeworks/db-skill",
+  "repository": "https://github.com/vanshcodeworks/db-skill",
+  "keywords": ["database", "postgresql", "mysql", "sqlite", "redis", "mongodb", "cassandra", "scylladb", "neo4j", "dynamodb", "elasticsearch", "opensearch", "vector-database", "pgvector", "rag", "migrations", "sql", "nosql", "agent-skills", "claude-skills", "mcp", "ai-agent", "data-modeling", "database-schema", "query-optimization"]
+}

@@ -1,0 +1,46 @@
+{
+  "skill_name": "neo4j",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write Cypher to import users and friendships from a 5M-row CSV with columns user_id, friend_id into a running Neo4j database.",
+      "expected_output": "Constraint first; MERGE nodes separately then relationship; batched with CALL IN TRANSACTIONS.",
+      "expectations": [
+        "Creates a uniqueness/key constraint on :User(id) before loading",
+        "MERGEs each node separately and then MERGEs the relationship between bound variables (not one full-pattern MERGE)",
+        "Batches the load with CALL { ... } IN TRANSACTIONS (or driver-side UNWIND batches)"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "This Neo4j query is slow: MATCH (a:Person), (b:Person) WHERE a.name = $n1 AND b.name = $n2 MATCH p = (a)-[*]-(b) RETURN p",
+      "expected_output": "Index on name; bound path length / use shortestPath; specify relationship types; cartesian product note.",
+      "expectations": [
+        "Recommends an index or constraint on :Person(name) (or a unique id) to anchor the lookups",
+        "Replaces the unbounded [*] with a bounded length and/or shortestPath / SHORTEST",
+        "Suggests specifying relationship types/direction and returning less than whole paths, or notes the cartesian product between a and b"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Model a fraud-detection graph in Neo4j: payments between accounts, with the device and IP address used for each payment.",
+      "expected_output": "Payment/Transaction as a node connecting accounts, device, IP; specific rel types; constraints; supernode caution.",
+      "expectations": [
+        "Models the payment/transaction as a node (not just a relationship) so it can link device and IP",
+        "Uses specific relationship types (e.g. :SENT, :RECEIVED, :USED_DEVICE, :FROM_IP)",
+        "Defines constraints on identifying properties",
+        "Mentions supernode risk (e.g. shared IPs or popular merchants)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Review this Python: for each request we call GraphDatabase.driver(uri, auth=...) and then session.run(f\"MATCH (u:User {{id: '{uid}'}}) RETURN u\").",
+      "expected_output": "One driver per app; parameters; managed transactions; database name; close sessions.",
+      "expectations": [
+        "Recommends creating one driver per application and reusing it",
+        "Replaces string formatting with query parameters ($uid) citing injection and plan caching",
+        "Recommends managed transactions (execute_read/execute_write) with retries and specifying the database"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "skill_name": "vector-databases",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build the retrieval layer for RAG over 300k documents. We already run Postgres and the app is multi-tenant. Give the schema and the query.",
+      "expected_output": "pgvector table with model metadata, HNSW with matching opclass, tenant filter in query with iterative scan/ef_search, chunk lineage.",
+      "expectations": [
+        "Uses pgvector in the existing Postgres",
+        "Creates an HNSW (or IVFFlat) index whose operator class matches the query operator (e.g. vector_cosine_ops with <=>)",
+        "Applies the tenant filter inside the SQL query and addresses filtered-ANN result loss (iterative scan, ef_search, partial index or partitioning)",
+        "Stores chunk lineage (document id, chunk index) and the embedding model name/version"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We're switching embedding models from text-embedding-ada-002 to a newer model. Can we just embed new documents with the new model and keep the old vectors?",
+      "expected_output": "No - incompatible spaces; re-embed all into a new index/column; dual write; evaluate; switch query embedding atomically.",
+      "expectations": [
+        "States vectors from different models are not comparable and must not be mixed in one index",
+        "Plans a full re-embed into a new collection/column built in parallel",
+        "Switches query-side embedding at the same moment as the read cutover",
+        "Recommends evaluating retrieval quality before switching and keeping the old index for rollback"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our pgvector query `SELECT ... WHERE category = 'shoes' ORDER BY embedding <=> $1 LIMIT 10` returns only 2 rows, even though there are thousands of shoes.",
+      "expected_output": "HNSW returns ef_search candidates then filters; enable iterative scans (0.8+), raise ef_search, or partial index/partitioning.",
+      "expectations": [
+        "Explains the HNSW index returns a limited candidate set (ef_search) that the WHERE filter then reduces",
+        "Recommends hnsw.iterative_scan (pgvector 0.8+) and/or raising hnsw.ef_search",
+        "Suggests a partial index per category or partitioning for selective filters"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Searching for product code 'XJ-9000' with our vector search returns unrelated products. How do we fix it?",
+      "expected_output": "Hybrid search: lexical/BM25 + vector with RRF; possibly re-ranker.",
+      "expectations": [
+        "Explains embeddings handle exact identifiers/rare tokens poorly",
+        "Recommends hybrid search combining keyword/BM25 (or sparse) with vector results",
+        "Mentions a fusion method such as reciprocal rank fusion or a re-ranker"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Estimate the memory needed for 50M 1536-dimensional embeddings in an HNSW index and how to reduce it.",
+      "expected_output": "~307 GB raw float32 plus graph overhead; quantization/halfvec/dimension reduction; measure recall.",
+      "expectations": [
+        "Computes roughly 50M x 1536 x 4 bytes = about 300 GB for raw float32 vectors",
+        "Adds HNSW graph overhead on top of raw vectors",
+        "Recommends quantization (scalar/int8, binary, PQ) or half precision, and/or dimension reduction",
+        "Recommends measuring recall after reducing precision (with re-scoring if applicable)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "skill_name": "cassandra",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design a Cassandra table for chat messages. Queries: latest 50 messages in a channel, then page backwards through history. Some channels get millions of messages.",
+      "expected_output": "Partition by (channel_id, time bucket), clustering by timeuuid DESC, bounded partitions, paging.",
+      "expectations": [
+        "Uses a composite partition key including a time bucket, e.g. ((channel_id, bucket))",
+        "Clusters by a time-ordered unique id (timeuuid) in DESC order",
+        "Explains bounding partition size and how to page across buckets",
+        "Does not use ALLOW FILTERING or a secondary index for the main query"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our query `SELECT * FROM orders WHERE status = 'pending' ALLOW FILTERING` keeps timing out in Cassandra. Fix it.",
+      "expected_output": "Remove ALLOW FILTERING; query-specific table with bucketed partition (or SAI with caveats); warn about queue/tombstone pattern.",
+      "expectations": [
+        "Explains ALLOW FILTERING scans across the cluster and must not be used in app paths",
+        "Proposes a query-specific table (e.g. orders_by_status with a bucketed partition key) or SAI with stated caveats",
+        "Warns that moving rows between statuses via deletes creates tombstones / queue anti-pattern"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We use a Cassandra table as a job queue: insert jobs, delete them after processing. Reads keep getting slower and we see tombstone warnings.",
+      "expected_output": "Queue anti-pattern due to tombstones; use a real queue; if staying, time-bucket+TTL+TWCS; repairs vs gc_grace.",
+      "expectations": [
+        "Identifies the queue pattern as a tombstone anti-pattern in Cassandra",
+        "Recommends a purpose-built queue (Kafka, SQS, RabbitMQ, Redis Streams)",
+        "Explains tombstones persist until gc_grace_seconds and compaction, and warns against lowering gc_grace without repairs"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "We need to change the partition key of our users_by_email table in production Cassandra.",
+      "expected_output": "Not alterable; new table + dual write + backfill preserving write timestamps + verify + switch.",
+      "expectations": [
+        "States the primary key cannot be altered in place",
+        "Creates a new table and deploys dual writes before backfilling",
+        "Backfills with a throttled job and preserves original write timestamps (USING TIMESTAMP / WRITETIME) or otherwise avoids overwriting newer data",
+        "Verifies and switches reads before dropping the old table"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Multi-DC Cassandra (RF=3 per DC). Users must always read their own writes. Which consistency levels?",
+      "expected_output": "LOCAL_QUORUM for writes and reads, R+W>RF; avoid ALL; note cross-DC implications.",
+      "expectations": [
+        "Recommends LOCAL_QUORUM for both reads and writes",
+        "Explains the R + W > RF rule",
+        "Notes read-your-writes is only within the local DC (or routes users to a consistent DC)"
+      ]
+    }
+  ]
+}

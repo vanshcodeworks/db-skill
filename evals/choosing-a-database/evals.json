@@ -1,0 +1,48 @@
+{
+  "skill_name": "choosing-a-database",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We're a 5-person startup building a B2B invoicing SaaS. Should we use MongoDB because it scales better than Postgres?",
+      "expected_output": "Recommend Postgres; invoices are relational/transactional; challenge the scale premise; give revisit thresholds.",
+      "expectations": [
+        "Recommends a relational database (PostgreSQL) as the primary store",
+        "Ties the recommendation to transactional/relational needs of invoicing (multi-record consistency, reporting, joins)",
+        "Challenges 'scales better' as a reason at this stage",
+        "States trade-offs and concrete conditions under which to revisit"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We need semantic search over about 200k support articles. We already run Postgres. Which vector database should we adopt?",
+      "expected_output": "pgvector in existing Postgres; no new system; hybrid search note; when to move to a dedicated engine.",
+      "expectations": [
+        "Recommends pgvector in the existing Postgres instead of a new vector database",
+        "Mentions hybrid (keyword + vector) search or full-text search for exact terms",
+        "Gives a threshold or condition for moving to a dedicated vector database"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "IoT platform: 2M devices each send a reading every 10 seconds, deployed in 3 regions. The main query is 'readings for device X over a time range'. What database?",
+      "expected_output": "Computes ~200k writes/s; recommends a write-optimized, horizontally scalable store (Cassandra/ScyllaDB, or a time-series/columnar engine) with device+time-bucket partitioning; separate store for business entities.",
+      "expectations": [
+        "Estimates the write rate (about 200k writes per second)",
+        "Recommends a horizontally scalable write-optimized store such as Cassandra/ScyllaDB (or names time-series/columnar alternatives with trade-offs)",
+        "Describes partitioning by device plus a time bucket",
+        "Keeps business/relational entities in a separate general-purpose database or explains why not"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "We want to add Elasticsearch for product search next to our Postgres database. How do we keep them in sync?",
+      "expected_output": "Postgres stays source of truth; outbox or CDC; idempotent versioned indexing; aliases; rebuild job.",
+      "expectations": [
+        "States Postgres remains the source of truth and Elasticsearch is a rebuildable derived index",
+        "Recommends a transactional outbox or CDC instead of dual writes from the request handler",
+        "Mentions idempotent/versioned indexing or ordering protection",
+        "Mentions a full reindex/rebuild path, ideally behind an alias"
+      ]
+    }
+  ]
+}

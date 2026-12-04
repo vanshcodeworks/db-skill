@@ -1,0 +1,8 @@
+[
+  { "query": "my prisma migration on postgres locks the users table for minutes, how do I add the index safely?", "should_trigger": true },
+  { "query": "why is this postgres query doing a seq scan? here's the EXPLAIN ANALYZE output: Seq Scan on orders (cost=0.00..458312.00 rows=12 width=64) (actual time=0.03..2210.4 rows=9 loops=1) Filter: (customer_id = 42)", "should_trigger": true },
+  { "query": "set up row level security for our supabase tables so users only see their own data", "should_trigger": true },
+  { "query": "add an index in MySQL 8 to a 200M row table without blocking writes", "should_trigger": false },
+  { "query": "should we use postgres or mongodb for our new marketplace app?", "should_trigger": false },
+  { "query": "write a python function that merges two sorted lists", "should_trigger": false }
+]

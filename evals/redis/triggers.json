@@ -1,0 +1,8 @@
+[
+  { "query": "how should I name and structure keys in redis for a multi-tenant app?", "should_trigger": true },
+  { "query": "valkey vs redis on elasticache - anything I need to change in my code?", "should_trigger": true },
+  { "query": "ioredis pipeline example for fetching 500 hashes at once", "should_trigger": true },
+  { "query": "configure pgbouncer transaction pooling for postgres", "should_trigger": false },
+  { "query": "design dynamodb keys for a game leaderboard", "should_trigger": false },
+  { "query": "set up nginx caching for static assets", "should_trigger": false }
+]

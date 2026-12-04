@@ -1,0 +1,59 @@
+{
+  "skill_name": "elasticsearch",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create an Elasticsearch index for products: full-text search on title, filter by brand and price range, sort by price, and type-ahead autocomplete on title.",
+      "expected_output": "Explicit strict mapping; title text + keyword + autocomplete field; brand keyword; numeric price; alias.",
+      "expectations": [
+        "Defines an explicit mapping rather than relying on dynamic mapping",
+        "Maps title as text (with an analyzer) plus a keyword or autocomplete subfield (search_as_you_type or edge_ngram)",
+        "Maps brand as keyword and price as a numeric type",
+        "Uses an alias for reads/writes or recommends one",
+        "Puts brand/price conditions in bool.filter in the example query"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We need to change the `sku` field from text to keyword in our live Elasticsearch products index.",
+      "expected_output": "Cannot change type in place; new index; reindex (or rebuild from source); catch up writes; atomic alias swap.",
+      "expectations": [
+        "States field types cannot be changed in place",
+        "Creates a new index with the corrected mapping and reindexes (via _reindex or from the source of truth)",
+        "Handles writes during the copy (catch-up/replay or dual write)",
+        "Swaps an alias atomically to cut over and keeps the old index for rollback"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Users can go to page 600 of search results (20 per page) and Elasticsearch throws 'Result window is too large'. Should we raise max_result_window?",
+      "expected_output": "Don't raise; search_after + PIT for deep paging; or limit UI depth.",
+      "expectations": [
+        "Advises against raising index.max_result_window",
+        "Recommends search_after with a point in time (PIT) and a tiebreaker sort",
+        "Mentions limiting UI pagination depth or using scroll/PIT only for exports"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our API writes to Postgres and then calls es.index() in the same request handler. Sometimes products are missing or stale in search.",
+      "expected_output": "Dual-write problem; outbox or CDC; external versioning; rebuild job.",
+      "expectations": [
+        "Identifies the dual-write race/failure problem",
+        "Recommends a transactional outbox or CDC pipeline",
+        "Recommends idempotent indexing with external versioning (version_type external) by source id",
+        "Mentions a full rebuild/reindex path"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "A term query on `status: \"Active\"` returns nothing but a match query works. Why?",
+      "expected_output": "status is text (analyzed, lowercased); use keyword field (status.keyword) or keyword mapping.",
+      "expectations": [
+        "Explains the field is mapped as analyzed text so indexed tokens differ (e.g. lowercased) from the term",
+        "Recommends querying a keyword field (status.keyword) or mapping status as keyword",
+        "Recommends putting such exact conditions in filter context"
+      ]
+    }
+  ]
+}

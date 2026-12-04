@@ -1,0 +1,8 @@
+[
+  { "query": "scylladb data model for storing sensor time series", "should_trigger": true },
+  { "query": "Read 2 live rows and 120000 tombstone cells warning in cassandra logs, what does it mean?", "should_trigger": true },
+  { "query": "datastax java driver best practices for prepared statements and load balancing", "should_trigger": true },
+  { "query": "dynamodb single table design with GSIs", "should_trigger": false },
+  { "query": "partition a postgres table by month", "should_trigger": false },
+  { "query": "how many partitions should my kafka topic have?", "should_trigger": false }
+]

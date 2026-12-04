@@ -1,0 +1,8 @@
+[
+  { "query": "gh-ost vs pt-online-schema-change for altering a 500GB table", "should_trigger": true },
+  { "query": "our laravel migration on mysql locks the orders table, how do I avoid that?", "should_trigger": true },
+  { "query": "aurora mysql replica lag spikes every night during our batch job", "should_trigger": true },
+  { "query": "postgres CREATE INDEX CONCURRENTLY cannot run inside a transaction block error", "should_trigger": false },
+  { "query": "sqlite 'database is locked' error in my flask app", "should_trigger": false },
+  { "query": "which index should I add for this mongodb query?", "should_trigger": false }
+]

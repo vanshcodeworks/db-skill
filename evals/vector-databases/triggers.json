@@ -1,0 +1,8 @@
+[
+  { "query": "my pgvector hnsw index is not being used by the query planner", "should_trigger": true },
+  { "query": "qdrant vs pinecone for 100M vectors with heavy metadata filtering", "should_trigger": true },
+  { "query": "what chunk size and overlap should I use for RAG retrieval?", "should_trigger": true },
+  { "query": "tune BM25 relevance for product titles in elasticsearch", "should_trigger": false },
+  { "query": "postgres GIN index for jsonb containment queries", "should_trigger": false },
+  { "query": "train a text classifier with scikit-learn", "should_trigger": false }
+]

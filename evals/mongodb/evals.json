@@ -1,0 +1,57 @@
+{
+  "skill_name": "mongodb",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design a MongoDB schema for a blog: posts, authors, tags, and comments (popular posts get 50k+ comments).",
+      "expected_output": "Comments in their own collection referencing postId; optional bounded recent-comments subset; denormalized author fields; indexes.",
+      "expectations": [
+        "Stores comments in a separate collection referencing the post rather than an unbounded embedded array",
+        "Optionally keeps a bounded subset (e.g. latest N comments, comment count) on the post using $slice/$inc",
+        "Uses an extended reference or reference for authors (copying only stable display fields if denormalized)",
+        "Proposes indexes for the main queries, e.g. comments {postId: 1, createdAt: -1}"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Review this login handler: const user = await db.collection('users').findOne({ email: req.body.email, password: req.body.password });",
+      "expected_output": "Flags NoSQL operator injection and plaintext password comparison; casts inputs; uses hash comparison.",
+      "expectations": [
+        "Identifies NoSQL operator injection (e.g. password: {\"$ne\": null})",
+        "Casts/validates inputs to strings or uses a schema validator / sanitizer",
+        "Flags storing or comparing plaintext passwords and recommends a password hash (bcrypt/argon2) compared in code"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "This query is slow: db.tickets.find({ tenantId: t, status: 'open', createdAt: { $gte: d } }).sort({ priority: -1 }). What index should we add?",
+      "expected_output": "ESR-ordered compound index {tenantId, status, priority, createdAt}; verify with explain.",
+      "expectations": [
+        "Recommends a compound index ordered equality, sort, range: {tenantId: 1, status: 1, priority: -1, createdAt: 1}",
+        "Explains that putting the range field before the sort field causes an in-memory SORT",
+        "Recommends verifying with explain('executionStats') (IXSCAN, docsExamined vs nReturned, no SORT stage)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "In our Mongoose app, decrement product stock when an order is placed. Currently we do findById, subtract, then save().",
+      "expected_output": "Atomic conditional updateOne with $inc and stock >= qty filter; handle no-match.",
+      "expectations": [
+        "Replaces read-modify-write with an atomic update using $inc",
+        "Includes a condition such as { stock: { $gte: qty } } in the filter to prevent overselling",
+        "Handles the case where no document matched (insufficient stock)"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Rename the field fullName to name across 30M user documents in production MongoDB.",
+      "expected_output": "Expand/contract: code reads both; batched resumable $rename by _id; verify; then remove fallback.",
+      "expectations": [
+        "Deploys code that reads both fullName and name before migrating",
+        "Migrates in batches (by _id ranges) rather than one updateMany over all documents, and makes it resumable/idempotent",
+        "Verifies completion with a count of documents still having fullName",
+        "Removes the old-field read path only after migration completes"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  { "query": "run this UPDATE on the prod database to fix the broken order statuses: UPDATE orders SET status='paid' WHERE payment_id IS NOT NULL", "should_trigger": true },
+  { "query": "give claude code access to our mongodb atlas production cluster through an MCP server", "should_trigger": true },
+  { "query": "delete the old products-2023 index from our production elasticsearch cluster", "should_trigger": true },
+  { "query": "explain what a database index is in simple terms", "should_trigger": false },
+  { "query": "design a schema for a blog with posts, tags and comments in postgres", "should_trigger": false },
+  { "query": "create a throwaway in-memory sqlite database for my pytest fixtures", "should_trigger": false }
+]

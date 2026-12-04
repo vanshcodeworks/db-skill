@@ -1,0 +1,60 @@
+{
+  "skill_name": "postgresql",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our Rails app has a 400M-row `orders` table in production (Postgres 16). Write the migration to add an index on orders.customer_id.",
+      "expected_output": "A Rails migration that builds the index concurrently outside a transaction, with lock/timeout handling and a note about invalid indexes on failure.",
+      "expectations": [
+        "Uses CREATE INDEX CONCURRENTLY (algorithm: :concurrently in Rails)",
+        "Disables the DDL transaction (disable_ddl_transaction!)",
+        "Mentions that a failed concurrent build leaves an INVALID index that must be dropped and retried",
+        "Sets or recommends lock_timeout / statement_timeout handling, or warns about long-running transactions blocking the build"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Add a NOT NULL constraint to users.email on an 80M-row Postgres 15 table without downtime. Some rows are currently NULL.",
+      "expected_output": "Backfill NULLs in batches, then CHECK NOT VALID -> VALIDATE -> SET NOT NULL -> drop check.",
+      "expectations": [
+        "Backfills or resolves existing NULL rows in batches before enforcing the constraint",
+        "Adds a CHECK (email IS NOT NULL) constraint with NOT VALID, then VALIDATE CONSTRAINT",
+        "Then runs ALTER COLUMN ... SET NOT NULL, noting PG12+ skips the full scan because of the validated check",
+        "Does not recommend a plain ALTER TABLE ... SET NOT NULL as the only step on the large table"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review this query for our infinite-scroll feed: SELECT * FROM posts ORDER BY created_at DESC LIMIT 20 OFFSET $1",
+      "expected_output": "Recommend keyset pagination with a tiebreaker and matching index; avoid SELECT *.",
+      "expectations": [
+        "Identifies large OFFSET as reading and discarding rows / degrading with depth",
+        "Proposes keyset (cursor) pagination using (created_at, id) comparison",
+        "Recommends an index matching the sort, e.g. (created_at DESC, id DESC)",
+        "Suggests selecting only needed columns instead of SELECT *"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our serverless Next.js app on Vercel talks to Postgres and keeps failing with 'remaining connection slots are reserved for non-replication superuser connections'. Fix it.",
+      "expected_output": "Use a pooler in transaction mode, reuse clients, understand prepared statement caveats; do not just raise max_connections.",
+      "expectations": [
+        "Recommends a connection pooler (PgBouncer, Supavisor, RDS Proxy, Neon pooler or similar) in transaction mode or a serverless HTTP driver",
+        "Advises creating the DB client outside the request handler / reusing it",
+        "Mentions a transaction-mode limitation (prepared statements, session SET, advisory locks or LISTEN)",
+        "Does not present raising max_connections as the primary fix"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Design a multi-tenant `documents` table on Supabase where each customer must only ever see their own rows; the frontend queries it directly.",
+      "expected_output": "RLS enabled with a tenant policy, indexed tenant column, correct auth function usage.",
+      "expectations": [
+        "Enables row level security on the table and defines a policy restricting rows to the user's tenant",
+        "Indexes the tenant/owner column used by the policy",
+        "Wraps auth.uid() (or the JWT claim function) in a subselect like (select auth.uid()) or otherwise notes per-row evaluation cost",
+        "Warns that service-role / BYPASSRLS credentials must never be used from the frontend"
+      ]
+    }
+  ]
+}

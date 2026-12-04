@@ -1,0 +1,8 @@
+[
+  { "query": "opensearch index hit the total fields limit of 1000, mapping explosion", "should_trigger": true },
+  { "query": "elasticsearch cluster is yellow after restarting a node", "should_trigger": true },
+  { "query": "tune bulk indexing throughput in elasticsearch", "should_trigger": true },
+  { "query": "postgres full text search with tsvector and GIN", "should_trigger": false },
+  { "query": "qdrant payload filtering with multiple tenants", "should_trigger": false },
+  { "query": "write a regex to validate email addresses in javascript", "should_trigger": false }
+]

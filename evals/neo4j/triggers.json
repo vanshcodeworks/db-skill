@@ -1,0 +1,8 @@
+[
+  { "query": "cypher MERGE keeps creating duplicate nodes, why?", "should_trigger": true },
+  { "query": "neo4j PROFILE shows AllNodesScan and millions of db hits", "should_trigger": true },
+  { "query": "graph data model for product recommendations in neo4j aura", "should_trigger": true },
+  { "query": "recursive CTE to walk an org chart in postgres", "should_trigger": false },
+  { "query": "dynamodb adjacency list pattern for many-to-many", "should_trigger": false },
+  { "query": "networkx shortest path between two nodes in python", "should_trigger": false }
+]

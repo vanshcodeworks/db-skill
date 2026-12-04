@@ -1,0 +1,57 @@
+{
+  "skill_name": "dynamodb",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design DynamoDB for an e-commerce app. Access patterns: get customer; list a customer's orders newest first; get an order with its line items; ops dashboard listing all orders with a given status for a day.",
+      "expected_output": "Access-pattern table; PK/SK item collections; GSI for status+date with sharding consideration; Query not Scan.",
+      "expectations": [
+        "Starts from the listed access patterns and maps each to a GetItem or Query",
+        "Uses composite sort keys (e.g. ORDER#<date>#<id>) to list orders newest first with ScanIndexForward=false",
+        "Stores order line items in the same item collection as the order (shared partition key)",
+        "Adds a GSI for status-by-day and addresses hot-partition risk (e.g. write sharding) for that GSI key"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our code finds a user by email with: scan the users table with FilterExpression 'email = :e'. It's getting slow and expensive.",
+      "expected_output": "Scan reads whole table and filter applies after read; add GSI on email (or email lookup item); Query instead.",
+      "expectations": [
+        "Explains Scan reads (and bills for) every item and FilterExpression applies after the read",
+        "Recommends a GSI keyed on email or an email lookup item, queried with Query/GetItem",
+        "Mentions uniqueness enforcement or pagination concerns for the current approach"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Enforce unique usernames in a DynamoDB users table whose partition key is userId.",
+      "expected_output": "TransactWriteItems: user item + USERNAME#<name> marker item, both with attribute_not_exists.",
+      "expectations": [
+        "Uses a separate marker/lookup item keyed by the username",
+        "Writes both items in a TransactWriteItems with attribute_not_exists conditions",
+        "Handles TransactionCanceledException / ConditionalCheckFailed as 'username taken'"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "We get ThrottlingException on writes even though the table's consumed write capacity is well below provisioned.",
+      "expected_output": "Hot partition key and/or GSI throttling back-pressure; Contributor Insights; write sharding.",
+      "expectations": [
+        "Identifies a hot partition key as a likely cause",
+        "Mentions GSI throttling back-pressuring base table writes",
+        "Recommends CloudWatch Contributor Insights (or per-key metrics) to find hot keys",
+        "Recommends write sharding or key redesign"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "We enabled TTL on attribute expiresAt in DynamoDB but expired items are not being deleted.",
+      "expected_output": "Attribute must be a Number in epoch seconds; deletion is delayed; filter in reads.",
+      "expectations": [
+        "Checks the TTL attribute is a Number type holding epoch seconds (not milliseconds or ISO strings)",
+        "Explains TTL deletion is asynchronous and can take up to days",
+        "Recommends filtering out expired items in reads"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "skill_name": "mysql",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "On a 300M-row MySQL 8.0 `orders` table in production: add a nullable `notes TEXT` column and change `amount` from INT to BIGINT, without downtime.",
+      "expected_output": "notes via ALGORITHM=INSTANT; INT->BIGINT requires table copy so use gh-ost/pt-osc; lock_wait_timeout; replica lag.",
+      "expectations": [
+        "Adds the notes column with ALGORITHM=INSTANT (explicitly specified)",
+        "States INT to BIGINT requires a table copy/rebuild and recommends gh-ost or pt-online-schema-change",
+        "Mentions metadata locks / setting a low lock_wait_timeout or checking for long transactions",
+        "Mentions replica lag or throttling during the change"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our MySQL tables use CHAR(36) UUIDv4 primary keys and inserts have gotten slow as tables grew. Why, and what should we do?",
+      "expected_output": "Clustered index + random keys = page splits/random I/O; wide PK copied into secondaries; use BIGINT or ordered UUID in BINARY(16).",
+      "expectations": [
+        "Explains InnoDB clusters rows by primary key so random UUIDs cause page splits / random I/O",
+        "Notes the PK is stored in every secondary index, so a 36-byte key bloats them",
+        "Recommends BIGINT AUTO_INCREMENT or time-ordered UUIDs (v7 or UUID_TO_BIN(...,1)) stored as BINARY(16)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Workers claim jobs with `UPDATE jobs SET status='running', worker=? WHERE status='queued' LIMIT 1` and we get constant deadlocks in MySQL 8.",
+      "expected_output": "Unindexed scan locks many rows/gaps; use index + SELECT ... FOR UPDATE SKIP LOCKED in a short transaction; retry deadlocks.",
+      "expectations": [
+        "Explains InnoDB locks the index records/gaps it scans under REPEATABLE READ, so the update locks many rows",
+        "Recommends SELECT ... FOR UPDATE SKIP LOCKED (with ORDER BY on an indexed column) to claim jobs",
+        "Recommends an index on status (and ordering column)",
+        "Mentions retrying on deadlock errors and keeping the transaction short"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Emoji in user bios are saved as ???? in our MySQL database. How do we fix it?",
+      "expected_output": "Convert to utf8mb4 for table/columns AND set connection charset to utf8mb4.",
+      "expectations": [
+        "Identifies utf8/utf8mb3 cannot store 4-byte characters and recommends utf8mb4",
+        "Mentions converting the table/column charset (with an appropriate collation)",
+        "Mentions setting the client connection charset to utf8mb4"
+      ]
+    }
+  ]
+}

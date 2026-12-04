@@ -1,0 +1,8 @@
+[
+  { "query": "single table design for dynamodb using electrodb entities", "should_trigger": true },
+  { "query": "boto3 dynamodb query pagination with LastEvaluatedKey", "should_trigger": true },
+  { "query": "my dynamodb GSI is throttling and slowing down writes", "should_trigger": true },
+  { "query": "cassandra partition key design for user events", "should_trigger": false },
+  { "query": "mongodb atlas sharding strategy", "should_trigger": false },
+  { "query": "reduce AWS Lambda cold start times in node", "should_trigger": false }
+]

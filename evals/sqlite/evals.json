@@ -1,0 +1,47 @@
+{
+  "skill_name": "sqlite",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our Python web app runs under gunicorn with 4 workers and uses SQLite. It randomly throws 'database is locked'. Fix it.",
+      "expected_output": "WAL, per-connection busy_timeout, BEGIN IMMEDIATE, short transactions, not on network FS.",
+      "expectations": [
+        "Enables WAL journal mode",
+        "Sets busy_timeout on every connection",
+        "Recommends BEGIN IMMEDIATE (immediate transaction mode) for write transactions",
+        "Recommends keeping write transactions short and checks the file is not on a network filesystem"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Load 1 million rows from a CSV into SQLite as fast as possible in Python.",
+      "expected_output": "Single transaction / large batches, executemany, create indexes after load.",
+      "expectations": [
+        "Wraps inserts in a transaction (or large batched transactions) instead of autocommit per row",
+        "Uses executemany or a prepared statement",
+        "Suggests creating indexes after the bulk load (or other pragma tuning like WAL/synchronous)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "In SQLite, change the type of products.price from TEXT to REAL. Other tables have foreign keys to products.",
+      "expected_output": "Table rebuild procedure in a transaction with foreign_keys off outside it, foreign_key_check, recreate indexes.",
+      "expectations": [
+        "States ALTER TABLE cannot change a column type and uses the create-copy-drop-rename rebuild",
+        "Turns foreign_keys OFF before (outside) the transaction and back ON after",
+        "Runs PRAGMA foreign_key_check before committing",
+        "Recreates indexes/triggers/views on the rebuilt table"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "How should we back up our production SQLite database every night?",
+      "expected_output": "Online backup API / VACUUM INTO / Litestream; never cp the live file; integrity check.",
+      "expectations": [
+        "Uses the online backup API (.backup) or VACUUM INTO, or Litestream for continuous backup",
+        "Warns against copying the live database file with cp (and the -wal/-shm files)",
+        "Recommends verifying restores (e.g. PRAGMA integrity_check)"
+      ]
+    }
+  ]
+}
